@@ -1,0 +1,58 @@
+name: Release Agent
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install agent dependencies
+        working-directory: apps/agent
+        run: npm install --omit=dev
+
+      - name: Build agent.tar.gz
+        run: |
+          tar -czf agent.tar.gz \
+            --exclude='apps/agent/node_modules' \
+            --exclude='apps/agent/.env' \
+            --exclude='apps/agent/logs' \
+            --transform 's|^apps/agent/||' \
+            apps/agent/
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: agent.tar.gz
+          generate_release_notes: true
+          body: |
+            ## Serfile Agent ${{ github.ref_name }}
+
+            ### Kurulum
+
+            ```bash
+            curl -sSL https://raw.githubusercontent.com/tolgabayrakdev/serfile/${{ github.ref_name }}/apps/agent/install.sh \
+              | API_KEY=<api-key> API_URL=https://your-api.com bash
+            ```
+
+            ### Manuel güncelleme
+
+            ```bash
+            systemctl stop serfile-agent
+            curl -sSL https://github.com/tolgabayrakdev/serfile/releases/download/${{ github.ref_name }}/agent.tar.gz \
+              | tar -xz -C /opt/serfile-agent --strip-components=0
+            systemctl start serfile-agent
+            ```

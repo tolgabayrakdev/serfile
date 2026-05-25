@@ -1,0 +1,17 @@
+{
+  "name": "serfile",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/api",
+    "apps/dashboard",
+    "apps/agent"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace=apps/api run dev",
+    "dev:dashboard": "npm --workspace=apps/dashboard run dev",
+    "dev:agent": "npm --workspace=apps/agent run dev",
+    "migrate": "npm --workspace=apps/api run migrate",
+    "migrate:rollback": "npm --workspace=apps/api run migrate:rollback"
+  }
+}
